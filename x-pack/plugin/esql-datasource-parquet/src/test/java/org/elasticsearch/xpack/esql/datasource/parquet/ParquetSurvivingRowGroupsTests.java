@@ -122,7 +122,13 @@ public class ParquetSurvivingRowGroupsTests extends ESTestCase {
                 FilterApi.gtEq(FilterApi.longColumn("id"), RANGE_STRIDE),
                 FilterApi.lt(FilterApi.longColumn("id"), 3 * RANGE_STRIDE)
             ),
-            FilterApi.eq(FilterApi.longColumn("id"), 2 * RANGE_STRIDE + 2)
+            FilterApi.eq(FilterApi.longColumn("id"), 2 * RANGE_STRIDE + 2),
+            FilterApi.or(
+                FilterApi.lt(FilterApi.longColumn("id"), RANGE_STRIDE),
+                FilterApi.gt(FilterApi.longColumn("id"), 3 * RANGE_STRIDE)
+            ),
+            FilterApi.not(FilterApi.lt(FilterApi.longColumn("id"), 2 * RANGE_STRIDE)),
+            FilterApi.notEq(FilterApi.longColumn("id"), 5L)
         );
         try (ParquetFileReader reader = open(file)) {
             List<BlockMetaData> blocks = reader.getRowGroups();
